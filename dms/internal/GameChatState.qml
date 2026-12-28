@@ -35,7 +35,8 @@ Singleton {
     readonly property bool ready: !nameError && gamePercent >= 0 && chatPercent >= 0
     readonly property bool loading: !ready && !nameError && !graceElapsed
     property bool graceElapsed: false
-    property var volumesBeforeSilence: ({ game: 50, chat: 50 })
+    readonly property var evenVolumes: ({ game: 50, chat: 50 })
+    property var volumesBeforeSilence: evenVolumes
 
     readonly property var issue: {
         if (nameError)
@@ -86,15 +87,16 @@ Singleton {
         if (!ready)
             return;
         const target = clampPercent(chatTarget);
+        volumesBeforeSilence = evenVolumes;
         setVolumes(100 - target, target);
     }
 
     function setVolumes(game, chat) {
         if (nameError)
             return;
-        if (gamePercent >= 0)
+        if (gamePercent >= 0 && game >= 0)
             gameNode.audio.volume = game / 100;
-        if (chatPercent >= 0)
+        if (chatPercent >= 0 && chat >= 0)
             chatNode.audio.volume = chat / 100;
     }
 
@@ -102,22 +104,25 @@ Singleton {
         if (gamePercent > 0)
             silence(0, 100);
         else
-            setVolumes(volumesBeforeSilence.game, volumesBeforeSilence.chat);
+            restoreVolumes();
     }
 
     function toggleChat() {
         if (chatPercent > 0)
             silence(100, 0);
         else
-            setVolumes(volumesBeforeSilence.game, volumesBeforeSilence.chat);
+            restoreVolumes();
     }
 
     function silence(game, chat) {
         if (gamePercent !== 0 && chatPercent !== 0)
-            volumesBeforeSilence = {
-                game: gamePercent < 0 ? 50 : gamePercent,
-                chat: chatPercent < 0 ? 50 : chatPercent
-            };
+            volumesBeforeSilence = { game: gamePercent, chat: chatPercent };
+        setVolumes(game, chat);
+    }
+
+    function restoreVolumes() {
+        const { game, chat } = volumesBeforeSilence;
+        volumesBeforeSilence = evenVolumes;
         setVolumes(game, chat);
     }
 

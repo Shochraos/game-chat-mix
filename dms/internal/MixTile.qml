@@ -29,7 +29,7 @@ Item {
         anchors.left: parent.left
         anchors.leftMargin: CcMetrics.tilePadding
         anchors.verticalCenter: parent.verticalCenter
-        buttonSize: CcMetrics.iconBoxSize
+        buttonSize: CcMetrics.touchTarget
         radius: root.audible && Theme.shapeMorph ? Math.min(CcMetrics.iconBoxActiveRadius, buttonSize / 2) : CcMetrics.pillRadius(buttonSize, buttonSize)
         backgroundColor: root.audible ? CcMetrics.tileActiveColor : CcMetrics.iconBoxInactiveColor
         border.width: Theme.layerOutlineWidth

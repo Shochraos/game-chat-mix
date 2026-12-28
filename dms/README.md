@@ -10,7 +10,8 @@ plugin (`id = gamechatMix`, requires DMS 2.2 or newer) with two surfaces:
 
 The controls write directly to PipeWire. Both tiles report their actual sink
 volume, even when only one sink is available. When a sink is missing, a message
-with its name replaces the slider after a short wait.
+replaces the slider after a short wait. It names the sink, or shows the error
+if the routing daemon failed.
 
 ![Offscreen preview of the bar meter and mix popout with sample Game and Chat volumes](../assets/screenshot.png)
 
