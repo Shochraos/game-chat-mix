@@ -17,7 +17,7 @@ PluginSettings {
 
     StyledText {
         width: parent.width
-        text: "Game is on the left, Chat on the right. Drag the slider or use the arrow keys. Reset sets both to 50%."
+        text: "Move the slider right for more Game, left for more Chat. Click an icon to silence that side. Right-click the bar widget to reset both to 50%."
         font.pixelSize: Theme.fontSizeSmall
         color: Theme.surfaceVariantText
         wrapMode: Text.Wrap

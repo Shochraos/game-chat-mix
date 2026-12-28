@@ -116,6 +116,7 @@ PluginComponent {
     function shiftBalance(chatDelta, gameDelta) {
         if (!mix.ready)
             return "SINKS_UNAVAILABLE";
+        mix.volumesBeforeSilence = mix.evenVolumes;
         const chat = mix.chatPercent;
         const game = mix.gamePercent;
         mix.chatNode.audio.volume = mix.clampPercent(chat + chatDelta) / 100;

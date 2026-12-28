@@ -1,1 +1,6 @@
 singleton GameChatState 1.0 GameChatState.qml
+MixIssueRow 1.0 MixIssueRow.qml
+MixMeter 1.0 MixMeter.qml
+MixPill 1.0 MixPill.qml
+MixPopout 1.0 MixPopout.qml
+MixTile 1.0 MixTile.qml
