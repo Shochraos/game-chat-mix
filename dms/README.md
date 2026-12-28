@@ -1,19 +1,18 @@
 # DuxShell (DankMaterialShell) plugin
 
 A composite [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell)
-plugin (`id = gamechatMix`, requires DMS >= 2.0.0) with two surfaces:
+plugin (`id = gamechatMix`, requires DMS 2.2 or newer) with two surfaces:
 
-- **Widget:** a DankBar pill showing Game / Chat and a popout with one slider.
-  Drag the slider or use the arrow keys. Left favors Game, right favors Chat.
-  Tab to Reset and press Space or Enter to set both to 50%.
+- **Widget:** a DankBar pill with a balance meter and a popout with a Game tile,
+  a Chat tile and one slider. See [Controls](#controls).
 - **Daemon:** an optional supervisor for `gamechat_mix`, plus an `IpcHandler`
   so `dms ipc call gamechat …` works from compositor keybinds.
 
-The slider writes directly to PipeWire. Both labels report their actual sink
-volume, even when only one sink is available. When a sink is missing, the
-slider is disabled and the popout names the missing sink after a short wait.
+The controls write directly to PipeWire. Both tiles report their actual sink
+volume, even when only one sink is available. When a sink is missing, a message
+with its name replaces the slider after a short wait.
 
-![Offscreen preview of the mix popout with sample Game and Chat volumes](../assets/screenshot.png)
+![Offscreen preview of the bar meter and mix popout with sample Game and Chat volumes](../assets/screenshot.png)
 
 ## Installation
 
@@ -42,7 +41,7 @@ programs.dank-material-shell.plugins.gamechatMix = {
 
 ```bash
 git clone https://github.com/Shochraos/game-chat-mix.git
-cp -r game-chat-mix/dms ~/.config/DankMaterialShell/plugins/gamechatMix
+cp -r game-chat-mix/dms ~/.config/dms/plugins/gamechatMix
 ```
 
 Here the daemon is the sibling `gamechat_mix.sh`, run on whatever `bash`,
@@ -113,10 +112,24 @@ each unavailable volume. The mutating calls return the same shape on success or
 `SINKS_UNAVAILABLE` when either sink cannot be used. `setMix` returns
 `INVALID_PERCENT` when its argument cannot be parsed as an integer.
 
+## Controls
+
+| Action | Result |
+| --- | --- |
+| Click the bar widget | Opens the popout |
+| Right-click the bar widget | Sets both sides to 50% |
+| Drag the slider, scroll over it or use the arrow keys | Moves the balance. Right is more Game. |
+| Click the Game or Chat icon | Sets that side to 0% and the other to 100% |
+| Click the icon of a silent side | Brings back both volumes from before, or 50% each if none are stored |
+| Click the round arrow | Sets both sides to 50% |
+
+If one sink is missing, the icon of the other side changes only its own sink.
+
 ## Slider semantics
 
-The slider shows Chat's volume on a 0–100 scale. Moving it sets Game to
-`100 − Chat`. If you change just one sink in an audio mixer, the labels still
-show both actual volumes. The next slider adjustment restores a total of 100.
+The slider and the bar meter show Game's volume on a 0–100 scale. Moving the
+slider sets Chat to `100 − Game`. If you change just one sink in an audio mixer,
+the tiles still show both actual volumes. The next slider adjustment restores a
+total of 100.
 The `game` and `chat` IPC calls instead shift each current volume by `step`,
 clamping each to 0–100. `setMix` sets a complementary pair; `reset` sets 50/50.

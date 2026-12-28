@@ -30,9 +30,35 @@ Singleton {
     readonly property var trackedNodes: [gameNode, chatNode].filter((node, index, nodes) => node && nodes.indexOf(node) === index)
     readonly property int gamePercent: percentOf(gameNode)
     readonly property int chatPercent: percentOf(chatNode)
+    readonly property string gameText: volumeText(gameNode, gamePercent)
+    readonly property string chatText: volumeText(chatNode, chatPercent)
     readonly property bool ready: !nameError && gamePercent >= 0 && chatPercent >= 0
     readonly property bool loading: !ready && !nameError && !graceElapsed
     property bool graceElapsed: false
+    property var volumesBeforeSilence: ({ game: 50, chat: 50 })
+
+    readonly property var issue: {
+        if (nameError)
+            return { title: nameError, detail: "" };
+        const launchIssue = manageDaemon && supervisor ? supervisor.commandError || supervisor.failure : "";
+        const diagnostic = manageDaemon ? supervisor?.lastDiagnostic ?? "" : "Check your routing service.";
+        if (launchIssue)
+            return { title: supervisor.phase === "retry" ? `${launchIssue} Retrying in 5 s.` : launchIssue, detail: diagnostic };
+        if (ready || loading)
+            return null;
+        const sides = [
+            { label: "Game", name: gameName, node: gameNode, percent: gamePercent },
+            { label: "Chat", name: chatName, node: chatNode, percent: chatPercent }
+        ].filter(side => side.percent < 0);
+        const absent = sides.filter(side => !side.node);
+        const affected = absent.length ? absent : sides;
+        const labels = affected.map(side => side.label).join(" and ");
+        const names = affected.map(side => `“${side.name}”`).join(" and ");
+        return {
+            title: absent.length ? `${labels} output not found` : `${labels} volume not available`,
+            detail: [`Looked for ${names}`, diagnostic].filter(line => line).join("\n")
+        };
+    }
 
     function findSink(name) {
         return Pipewire.nodes.values.find(node => node.name === name && node.isSink && !node.isStream) ?? null;
@@ -44,8 +70,12 @@ Singleton {
         return Math.round(node.audio.volume * 100);
     }
 
-    function unavailableReason(label, name, node) {
-        return node ? `${label} sink “${name}”: volume not available.` : `${label} sink “${name}” not found.`;
+    function volumeText(node, percent) {
+        if (percent >= 0)
+            return `${percent}%`;
+        if (loading)
+            return "Waiting…";
+        return node ? "Not available" : "Not found";
     }
 
     function clampPercent(value) {
@@ -56,8 +86,39 @@ Singleton {
         if (!ready)
             return;
         const target = clampPercent(chatTarget);
-        chatNode.audio.volume = target / 100;
-        gameNode.audio.volume = (100 - target) / 100;
+        setVolumes(100 - target, target);
+    }
+
+    function setVolumes(game, chat) {
+        if (nameError)
+            return;
+        if (gamePercent >= 0)
+            gameNode.audio.volume = game / 100;
+        if (chatPercent >= 0)
+            chatNode.audio.volume = chat / 100;
+    }
+
+    function toggleGame() {
+        if (gamePercent > 0)
+            silence(0, 100);
+        else
+            setVolumes(volumesBeforeSilence.game, volumesBeforeSilence.chat);
+    }
+
+    function toggleChat() {
+        if (chatPercent > 0)
+            silence(100, 0);
+        else
+            setVolumes(volumesBeforeSilence.game, volumesBeforeSilence.chat);
+    }
+
+    function silence(game, chat) {
+        if (gamePercent !== 0 && chatPercent !== 0)
+            volumesBeforeSilence = {
+                game: gamePercent < 0 ? 50 : gamePercent,
+                chat: chatPercent < 0 ? 50 : chatPercent
+            };
+        setVolumes(game, chat);
     }
 
     function restartGrace() {

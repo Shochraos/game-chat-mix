@@ -1,8 +1,8 @@
 {
     "id": "gamechatMix",
     "name": "Game / Chat Mix",
-    "description": "DankBar slider for the game/chat audio balance: game on the left, chat on the right, dragging moves the mix",
-    "version": "1.2.0",
+    "description": "Balance meter and popout for the game/chat audio mix: move the slider right for more game, left for more chat",
+    "version": "2.0.0",
     "author": "Shochraos",
     "type": "composite",
     "capabilities": [
@@ -16,7 +16,7 @@
         "daemon": "./GameChatMixDaemon.qml"
     },
     "settings": "./GameChatMixSettings.qml",
-    "requires_dms": ">=2.0.0",
+    "requires_dms": ">=2.2.0",
     "dependencies": [
         "gamechat_mix"
     ],
